@@ -28,6 +28,10 @@ _Avoid_: Admin (on its own)
 A Student's place on a course, which lets them take it. A Student has at most one Enrollment per course, whether it came from an Individual Purchase or a Claimed Seat.
 _Avoid_: Place on a course, Access
 
+**Course Access**:
+What a person may do on one course: read its content, or speak for it. An Enrollment is one way to get Course Access, but not the only one, and holding an Enrollment doesn't guarantee it.
+_Avoid_: Permissions, Enrollment (for Course Access itself)
+
 **Lapsed**:
 A Student who has lost their Enrollment on a course but still has progress on it.
 
