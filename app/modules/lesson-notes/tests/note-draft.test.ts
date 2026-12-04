@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { describeNoteDraft } from "../index";
-
-const MAX = 2000;
+import { MAX_NOTE_LENGTH as MAX } from "~/lib/notes";
 
 describe("describeNoteDraft", () => {
   it("counts characters against the limit", () => {
