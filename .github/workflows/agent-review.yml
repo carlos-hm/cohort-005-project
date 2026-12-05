@@ -163,6 +163,14 @@ jobs:
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
 
+      - name: Install agent-browser
+        # The agent checks UI changes in a real browser and saves screenshots
+        # as PR evidence. Installed here so the agent's turns go on the work.
+        # See docs/agents/agent-browser.md.
+        run: |
+          npm install -g agent-browser
+          agent-browser install
+
       - name: Migrate and seed the database
         # The pre-commit hook runs on every commit the agent makes, and the
         # repo's checks need a database.
@@ -175,7 +183,12 @@ jobs:
           set -euo pipefail
           git config user.name "agent-factory[bot]"
           git config user.email "agent-factory[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
+          # No reflog entry for the branch: `npm run test:mutation` takes the
+          # last "branch: Created from" entry as the start of the change, and
+          # here that would be the PR head, grading only the review's own
+          # commits. Without one it falls back to the merge base with
+          # origin/main, which covers the whole PR.
+          git -c core.logAllRefUpdates=false checkout -B "$BRANCH"
           # `npm ci` ran husky, which points git at .husky/_. If it did not,
           # the agent's commits would skip the hook without anyone noticing.
           if [ "$(git config core.hooksPath)" != ".husky/_" ]; then
@@ -281,8 +294,8 @@ jobs:
       - name: Post the inline comments
         # One review, event COMMENT, with a comment on each line the agent
         # left a finding on. They go where the fixes went: the fallback PR if
-        # the push was rejected. review.ts already dropped every comment
-        # outside the diff, because GitHub rejects the whole review for one.
+        # the push was rejected. review.ts already moved every comment
+        # outside the diff into the verdict: GitHub rejects a review for one.
         env:
           GH_TOKEN: ${{ secrets.FACTORY_PAT }}
           TARGET: ${{ steps.fallback.outputs.number || github.event.pull_request.number }}

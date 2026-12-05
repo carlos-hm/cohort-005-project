@@ -1,5 +1,13 @@
 # Coding standards
 
+## Code a change touches meets the standards
+
+Every line in the diff, written, edited or moved, follows these rules. If a
+fix needs a refactor or a migration, it belongs in the same change: that is
+what the change is for. Moving code into a module makes it yours, so fix its
+breaches as you move it. The lesson-viewer extraction carried six old
+breaches into a new module untouched, and each one became a review comment.
+
 ## Fail with a thrown response, not a return value
 
 A loader or an action that cannot continue throws. It does not return an
@@ -80,7 +88,8 @@ files and `"Pending"` in one.
 
 A function that calls `Date.now()` cannot be tested at a fixed moment. Take
 the time as an argument. The refund window tests failed every night at
-midnight until we did this.
+midnight until we did this. `npm run lint:oxlint` enforces this in
+`app/modules/`; apply it elsewhere by hand.
 
 ## Keep secrets on the server
 

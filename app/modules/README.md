@@ -24,6 +24,8 @@ Enforced by dependency-cruiser (`.dependency-cruiser.cjs`). Run `npm run lint:bo
 1. **Entry-point boundary.** Code outside a module (routes, `app/lib`, other modules) imports only that module's root files, never anything in its subfolders.
 2. **Intra-module freedom.** A module's own files import each other freely.
 3. **Tests through the entry points.** Files in `<module>/tests/` import any module's entry points and their own `tests/` fixtures, never any module's subfolder internals, not even their own. Nothing outside `tests/` may import from it.
-4. **No cycles.** No dependency cycles anywhere in `app/`.
+4. **No cycles.** No runtime dependency cycles anywhere in `app/`. A cycle through `import type` is erased at compile time and does not count.
+5. **Modules sit below the UI.** A module imports nothing from `app/components/`, not even a type. Define the type in the module and let the component import it.
+6. **Every module has tests.** At least one `tests/*.test.ts`. `scripts/check-module-tests.js` checks this as part of `npm run lint:boundaries`.
 
 Modules are flat: one level of folders under `app/modules/`. A module may not contain another module.

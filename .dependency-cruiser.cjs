@@ -68,10 +68,13 @@ module.exports = {
     {
       name: "no-circular",
       comment:
-        "No dependency cycles. Scope to `^${R}/` if you want to allow cycles outside packages.",
+        "No runtime dependency cycles. A cycle that closes through a type-only import is erased at compile time, so it does not count. Scope to `^${R}/` if you want to allow cycles outside packages.",
       severity: "error",
       from: {},
-      to: { circular: true },
+      to: {
+        circular: true,
+        viaOnly: { dependencyTypesNot: ["type-only"] },
+      },
     },
 
     // --- Layering (optional, off by default) ----------------------------------
@@ -95,6 +98,14 @@ module.exports = {
       to: { path: ["^app/db/", "^node_modules/(drizzle-orm|better-sqlite3)/"] },
     },
     {
+      name: "modules-no-components",
+      comment:
+        "Modules sit below the UI. A module that imports a component (even a type) depends on the layer that depends on it; define the type in the module and let the component import it.",
+      severity: "error",
+      from: { path: `^${R}/` },
+      to: { path: "^app/components/" },
+    },
+    {
       name: "components-no-db-connection",
       comment:
         "Components ship to the browser, so they may not open the database connection: it pulls better-sqlite3 into the client bundle and breaks hydration. Get data through a loader instead.",
@@ -107,6 +118,9 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
+    // Count `import type` too: a module importing a component's type still
+    // depends on the UI layer.
+    tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {
       extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],

@@ -12,16 +12,17 @@ Leave the human reviewer as little as possible. Fix every finding you can on
 pushes your commits. Leave `.github/` untouched.
 
 Every finding you leave unfixed becomes an inline comment on its file and
-line. You will be asked for them as structured output.
+line, and that comment is the only place it is written. You will be asked for
+them as structured output, so the verdict leaves them out.
 
 Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md:
 
     ## Standards: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, worst first: each one fixed
-    (its commit) or left (its file and line), citing the rule by heading.
+    One line of reasoning. Then each finding you fixed, citing the rule by
+    heading and its commit. Then one line: "N findings left inline."
 
     ## Spec: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, fixed or left.
+    The same shape: one line of reasoning, the fixes, the count left inline.
 
     ## Rules this review wanted and could not find
     Anything you wanted to fail the change for that no standard covers.
@@ -30,3 +31,5 @@ Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md:
 When the change shows in the UI, save screenshots as PNGs in /tmp/evidence/.
 Reference each in the verdict by its absolute path, e.g.
 `![after](/tmp/evidence/after.png)`. The workflow uploads them.
+
+End the run with one line: the two verdicts and the number of fixes.

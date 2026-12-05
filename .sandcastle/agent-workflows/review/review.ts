@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import * as fs from "node:fs";
 import * as path from "node:path";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
@@ -35,11 +36,31 @@ const git = (...args: string[]): string =>
 // The diff after the agent's commits: the comments land on that.
 const hunks = diffLines(git("diff", `origin/${BASE_REF}...HEAD`));
 const { comments: found }: z.infer<typeof reviewSchema> = result.output;
-const comments = found.filter(({ path: file, line }) => {
-  if (hunks.get(file)?.has(line)) return true;
-  console.error(`Dropping the comment on ${file}:${line}: not in the diff.`);
-  return false;
-});
+const comments = found.filter(({ path: file, line }) =>
+  hunks.get(file)?.has(line)
+);
+
+// GitHub rejects a whole review for one comment outside the hunks, so those
+// go in the verdict instead. The verdict does not list the other findings
+// left unfixed, so this list is the only copy of these. With no verdict file,
+// the workflow posts its own "no verdict" note, so leave the file missing.
+const VERDICT = "/tmp/review-verdict.md";
+const outsideDiff = found.filter((comment) => !comments.includes(comment));
+if (outsideDiff.length > 0 && fs.existsSync(VERDICT)) {
+  fs.appendFileSync(
+    VERDICT,
+    [
+      "",
+      "## Findings outside the diff",
+      "These lines are not in the diff, so they can't be inline comments.",
+      "",
+      ...outsideDiff.map(
+        ({ path: file, line, body }) => `- \`${file}:${line}\`: ${body}`
+      ),
+      "",
+    ].join("\n")
+  );
+}
 
 // The request body for POST /repos/{owner}/{repo}/pulls/{n}/reviews.
 writeJson("review-comments.json", {

@@ -18,6 +18,30 @@ Start the app with `npm run dev` first. The examples below use
 `http://localhost:5173`, the dev server's default address — if `npm run dev`
 printed a different one, use that.
 
+## Signing in
+
+Most pages need a user. Sign in by posting a user id to the route the DevUI
+panel uses, from inside the page so the browser keeps the cookie:
+
+```bash
+agent-browser open http://localhost:5173/courses
+agent-browser eval "fetch('/api/switch-user', {method: 'POST', body: new URLSearchParams({userId: '5'})}).then(r => r.status)"
+```
+
+`npm run db:seed` always creates the same rows, so these ids hold on a fresh
+database:
+
+| Who                    | id  | Notes                                        |
+| ---------------------- | --- | -------------------------------------------- |
+| Alex Rivera, admin     | 1   |                                              |
+| Sarah Chen, instructor | 2   |                                              |
+| Emma Wilson, student   | 5   | enrolled in `building-rest-apis-with-nodejs` |
+
+That course's first two lessons are 20 and 21:
+`/courses/building-rest-apis-with-nodejs/lessons/20`.
+
+## Reading the page
+
 A screenshot is pixels. To verify a fix you need a yes or a no, so read the
 DOM:
 

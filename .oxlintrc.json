@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "import", "vitest"],
-  "jsPlugins": ["./lint-rules/sql-raw.js"],
+  "jsPlugins": ["./lint-rules/sql-raw.js", "./lint-rules/clock.js"],
   "categories": {
     "correctness": "error"
   },
@@ -238,6 +238,14 @@
       ],
       "rules": {
         "max-depth": "off"
+      }
+    },
+    // Inject the clock. Routes are the edge that passes `new Date()` in. The
+    // rule skips tests itself, which build their own dates.
+    {
+      "files": ["app/modules/**"],
+      "rules": {
+        "clock/no-ambient-now": "error"
       }
     }
   ]
