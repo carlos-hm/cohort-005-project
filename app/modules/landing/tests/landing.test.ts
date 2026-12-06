@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { landingHeroActions, landingStats } from "../index";
 
 describe("landingHeroActions", () => {
-  it("sends a signed-out visitor to the catalogue, then to sign up", () => {
+  it("sends someone signed out to the catalogue, then to sign up", () => {
     expect(landingHeroActions(false)).toEqual({
       primary: { label: "Browse courses", to: "/courses" },
       secondary: { label: "Create a free account", to: "/signup" },
     });
   });
 
-  it("sends a signed-in visitor to their dashboard, then to the catalogue", () => {
+  it("sends a signed-in Person to their dashboard, then to the catalogue", () => {
     expect(landingHeroActions(true)).toEqual({
       primary: { label: "Go to your dashboard", to: "/dashboard" },
       secondary: { label: "Browse courses", to: "/courses" },
