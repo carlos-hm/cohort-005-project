@@ -16,13 +16,9 @@ const STAT_ICONS: Record<LandingStatKey, LucideIcon> = {
   pace: Users,
 };
 
-type LandingHeroProps = LandingCounts & { signedIn: boolean };
+type LandingHeroProps = { signedIn: boolean; counts: LandingCounts };
 
-export function LandingHero({
-  signedIn,
-  totalCourses,
-  totalCategories,
-}: LandingHeroProps) {
+export function LandingHero({ signedIn, counts }: LandingHeroProps) {
   return (
     <section className="relative overflow-hidden border-b border-border">
       <div
@@ -31,7 +27,7 @@ export function LandingHero({
       />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-[3fr_2fr] lg:py-28">
         <HeroCopy signedIn={signedIn} />
-        <HeroStats stats={landingStats({ totalCourses, totalCategories })} />
+        <HeroStats stats={landingStats(counts)} />
       </div>
     </section>
   );

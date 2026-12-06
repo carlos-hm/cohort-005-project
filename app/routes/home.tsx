@@ -229,8 +229,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <LandingHero
         signedIn={currentUser !== null}
-        totalCourses={totalCourses}
-        totalCategories={totalCategories}
+        counts={{ totalCourses, totalCategories }}
       />
 
       {featuredCourses.length > 0 && (
